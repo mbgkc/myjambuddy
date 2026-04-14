@@ -1,0 +1,8 @@
+.claude/
+node_modules/
+package-lock.json
+package.json
+*Zone.Identifier
+Screenshot*.png
+myjambuddy-prototype-v11.jsx
+MYJAMBUDDY-HANDOFF.md

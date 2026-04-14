@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#141210">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Play along. Have fun. A confidence tool for acoustic jam sessions.">
+  <title>MyJamBuddy</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+  <div id="app">
+    <!-- Warm gradient overlay -->
+    <div class="gradient-overlay" aria-hidden="true"></div>
+
+    <!-- ===== PANEL 0: KEY PICKER ===== -->
+    <div id="panel-keys" class="panel active" role="region" aria-label="Key picker">
+      <!-- Top row -->
+      <div class="top-bar">
+        <button id="help-btn-keys" class="help-btn" aria-label="Help">?</button>
+        <button id="wake-btn-keys" class="wake-btn" aria-label="Keep screen on">
+          Keep<br>screen on
+        </button>
+      </div>
+
+      <div class="keys-content">
+        <div class="branding">
+          <h1 class="title">MyJamBuddy</h1>
+          <p class="tagline">Play along. Have fun.</p>
+        </div>
+
+        <p class="pick-label">Pick a key</p>
+
+        <div id="common-keys" class="key-grid common-keys" role="group" aria-label="Common keys">
+          <button class="key-btn common" data-key="G" aria-label="Key of G">G</button>
+          <button class="key-btn common" data-key="C" aria-label="Key of C">C</button>
+          <button class="key-btn common" data-key="D" aria-label="Key of D">D</button>
+          <button class="key-btn common" data-key="A" aria-label="Key of A">A</button>
+          <button class="key-btn common" data-key="E" aria-label="Key of E">E</button>
+          <button class="key-btn common" data-key="F" aria-label="Key of F">F</button>
+        </div>
+
+        <button id="more-keys-btn" class="more-keys-btn" aria-expanded="false" aria-controls="other-keys">More keys</button>
+
+        <div id="other-keys" class="key-grid other-keys hidden" role="group" aria-label="Other keys">
+          <button class="key-btn other" data-key="Bb" aria-label="Key of B flat">B&#9837;</button>
+          <button class="key-btn other" data-key="B" aria-label="Key of B">B</button>
+          <button class="key-btn other" data-key="C#" aria-label="Key of C sharp">C&#9839;</button>
+          <button class="key-btn other" data-key="Eb" aria-label="Key of E flat">E&#9837;</button>
+          <button class="key-btn other" data-key="F#" aria-label="Key of F sharp">F&#9839;</button>
+          <button class="key-btn other" data-key="Ab" aria-label="Key of A flat">A&#9837;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PANEL 1: CHORDS ===== -->
+    <div id="panel-chords" class="panel" role="region" aria-label="Chords in selected key" inert>
+      <!-- Top bar -->
+      <div class="top-bar chords-top">
+        <button id="help-btn-chords" class="help-btn" aria-label="Help">?</button>
+        <button id="key-badge" class="key-badge" aria-label="Clear chord highlights">
+          Key of <span id="key-badge-name"></span>
+          <span id="clear-indicator" class="clear-indicator hidden">&#10005; clear</span>
+        </button>
+        <button id="wake-btn-chords" class="wake-btn" aria-label="Keep screen on">
+          Keep<br>screen on
+        </button>
+      </div>
+
+      <!-- Chord grid -->
+      <div id="chord-grid" class="chord-grid" role="group" aria-label="Diatonic chords">
+        <!-- Filled dynamically by JS -->
+      </div>
+
+      <!-- Info row -->
+      <div class="info-row">
+        <div class="info-item">
+          <span class="info-label">Relative minor</span>
+          <span id="relative-minor" class="info-value minor"></span>
+        </div>
+        <div class="info-item right">
+          <span class="info-label">Common swap</span>
+          <span class="info-value-row">
+            <span id="v7-chord" class="info-value major"></span>
+            <span class="info-context">for V</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Bottom nav -->
+      <div class="bottom-nav">
+        <button id="nav-back-keys" class="nav-btn" aria-label="Back to key picker">&larr; keys</button>
+        <div class="dot-indicators" aria-hidden="true">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+        </div>
+        <button id="nav-to-prog" class="nav-btn" aria-label="Go to progressions">progressions &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ===== PANEL 2: PROGRESSIONS ===== -->
+    <div id="panel-progressions" class="panel" role="region" aria-label="Common progressions" inert>
+      <!-- Top bar -->
+      <div class="top-bar prog-top">
+        <span id="key-badge-prog" class="key-badge display-only">
+          Key of <span id="key-badge-prog-name"></span>
+        </span>
+      </div>
+
+      <p class="prog-subtitle">Common progressions</p>
+
+      <div id="prog-cards" class="prog-cards">
+        <!-- Filled dynamically by JS -->
+      </div>
+
+      <!-- Bottom nav -->
+      <div class="bottom-nav">
+        <button id="nav-back-chords" class="nav-btn" aria-label="Back to chords">&larr; chords</button>
+        <div class="dot-indicators" aria-hidden="true">
+          <span class="dot"></span>
+          <span class="dot active"></span>
+        </div>
+        <span class="nav-spacer"></span>
+      </div>
+    </div>
+
+    <!-- ===== HELP OVERLAY ===== -->
+    <div id="help-overlay" class="help-overlay hidden" role="dialog" aria-label="Quick guide" aria-modal="true">
+      <div class="help-backdrop"></div>
+      <div class="help-card">
+        <h2 class="help-title">Quick guide</h2>
+        <div class="help-body">
+          <p><strong class="accent">Pick a key</strong> — tap the key someone calls out and you'll see all the chords that fit.</p>
+          <p><strong class="accent">Tap chords to highlight</strong> — if they call out specific chords, tap them so they stand out. Tap again to unhighlight.</p>
+          <p><strong class="accent">Nashville numbers</strong> — the roman numerals (I, ii, IV, V&hellip;) under each chord. When someone says "go to the 5," that's the V chord.</p>
+          <p><strong class="minor-text">Lowercase = minor</strong>, <strong class="major-text">UPPERCASE = major</strong>. The color tells you too.</p>
+          <p><strong class="accent">Progressions</strong> — swipe left from the chords screen to see common chord patterns spelled out in your key.</p>
+          <p><strong class="accent">Keep screen on</strong> — tap this on the home screen so your phone won't go dark mid-song.</p>
+        </div>
+        <button id="help-got-it" class="help-close-btn">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
