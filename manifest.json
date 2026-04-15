@@ -2,7 +2,7 @@
   "name": "MyJamBuddy",
   "short_name": "JamBuddy",
   "description": "Play along. Have fun.",
-  "start_url": "/",
+  "start_url": "/myjambuddy/",
   "display": "standalone",
   "orientation": "portrait",
   "theme_color": "#141210",

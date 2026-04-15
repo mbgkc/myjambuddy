@@ -1,12 +1,12 @@
-var CACHE_NAME = 'myjambuddy-v1';
+var CACHE_NAME = 'myjambuddy-v2';
 var ASSETS = [
-  '/',
-  '/index.html',
-  '/style.css',
-  '/app.js',
-  '/manifest.json',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
+  '/myjambuddy/',
+  '/myjambuddy/index.html',
+  '/myjambuddy/style.css',
+  '/myjambuddy/app.js',
+  '/myjambuddy/manifest.json',
+  '/myjambuddy/icons/icon-192.png',
+  '/myjambuddy/icons/icon-512.png',
 ];
 
 // Install: cache all assets
