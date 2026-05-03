@@ -10,7 +10,7 @@
   // ---- Version ----
   // Bump on every release. Drives help-overlay version display and
   // service worker cache name.
-  var APP_VERSION = '2.2';
+  var APP_VERSION = '2.3';
 
   // ---- Storage helpers (private browsing / artifact env safe) ----
   function lsGet(key) {

@@ -6,7 +6,7 @@
 // asset paths use the /myjambuddy/ prefix. When we flip to the apex
 // domain (myjambuddy.com), drop the prefix and bump APP_VERSION.
 
-var APP_VERSION = '2.2';
+var APP_VERSION = '2.3';
 var CACHE_NAME = 'myjambuddy-v' + APP_VERSION;
 
 var ASSETS = [

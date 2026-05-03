@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.3 — 2026-05-03
+- Changed: Tagline updated to "Confidence at the jam." (was "Play along. Have fun.") on opening screen and meta description. See BRAND.md for the rationale and rejected alternatives.
+- Added: BRAND.md at repo root — living doc for tagline, voice, positioning, and business-card decisions.
+- Changed: APP_VERSION bumped to 2.3.
+
 ## v2.2 — 2026-05-03
 - Added: Chord colors line restored to help overlay (gold = major, blue = minor, pink = diminished)
 - Changed: APP_VERSION bumped to 2.2
