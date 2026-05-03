@@ -1,4 +1,14 @@
-var CACHE_NAME = 'myjambuddy-v2';
+// Service worker — versioned cache + skipWaiting + clients.claim.
+// Bump APP_VERSION on every release so the cache name changes and old
+// caches get evicted on activate.
+//
+// NOTE on paths: we currently deploy at github.io/myjambuddy/, so all
+// asset paths use the /myjambuddy/ prefix. When we flip to the apex
+// domain (myjambuddy.com), drop the prefix and bump APP_VERSION.
+
+var APP_VERSION = '2.1';
+var CACHE_NAME = 'myjambuddy-v' + APP_VERSION;
+
 var ASSETS = [
   '/myjambuddy/',
   '/myjambuddy/index.html',
@@ -9,50 +19,31 @@ var ASSETS = [
   '/myjambuddy/icons/icon-512.png',
 ];
 
-// Install: cache all assets
 self.addEventListener('install', function (event) {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
       return cache.addAll(ASSETS);
     })
   );
-  self.skipWaiting();
 });
 
-// Activate: clean old caches
 self.addEventListener('activate', function (event) {
   event.waitUntil(
-    caches.keys().then(function (names) {
+    caches.keys().then(function (keys) {
       return Promise.all(
-        names.filter(function (name) {
-          return name !== CACHE_NAME;
-        }).map(function (name) {
-          return caches.delete(name);
-        })
+        keys
+          .filter(function (key) { return key !== CACHE_NAME; })
+          .map(function (key) { return caches.delete(key); })
       );
-    })
+    }).then(function () { return self.clients.claim(); })
   );
-  self.clients.claim();
 });
 
-// Fetch: cache-first, fallback to network
 self.addEventListener('fetch', function (event) {
   event.respondWith(
-    caches.match(event.request).then(function (cached) {
-      if (cached) {
-        // Return cache, but also update in background
-        var fetchPromise = fetch(event.request).then(function (response) {
-          if (response && response.status === 200 && response.type === 'basic') {
-            var clone = response.clone();
-            caches.open(CACHE_NAME).then(function (cache) {
-              cache.put(event.request, clone);
-            });
-          }
-          return response;
-        }).catch(function () {});
-        return cached;
-      }
-      return fetch(event.request);
+    caches.match(event.request).then(function (response) {
+      return response || fetch(event.request);
     })
   );
 });

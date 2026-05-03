@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#141210">
+  <title>MyJamBuddy V2 — Progressions Screen Mockup v3</title>
+  <style>
+    :root {
+      --bg: #141210;
+      --surface: #1e1c18;
+      --accent: #d4a54a;
+      --accent-dim: #8a6e30;
+      --text-primary: #ece5d8;
+      --text-secondary: #9a917f;
+      --text-dim: #4a4538;
+      --color-major: #d4a54a;
+      --color-minor: #7ba7c4;
+      --color-dim: #b07a8a;
+      --font-serif: 'Georgia', 'Times New Roman', serif;
+      --font-sans: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --radius-chord: 14px;
+      --radius-ui: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: #0a0908;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mockup-container {
+      display: flex;
+      gap: 28px;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px;
+      flex-wrap: wrap;
+    }
+
+    .mockup-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .mockup-label {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 12px;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      max-width: 360px;
+    }
+
+    .mockup-label em {
+      color: var(--accent);
+      font-style: normal;
+    }
+
+    .phone-frame {
+      width: 360px;
+      height: 700px;
+      background: var(--bg);
+      border-radius: 28px;
+      border: 2px solid #2a2824;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 0%, rgba(180,130,60,0.05) 0%, transparent 60%);
+      z-index: 0;
+    }
+
+    .phone-frame > * { position: relative; z-index: 1; }
+
+    /* ---- Top bar ---- */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 14px 0;
+      flex-shrink: 0;
+    }
+
+    .key-badge {
+      background: var(--surface);
+      border: 1px solid var(--text-dim);
+      border-radius: var(--radius-ui);
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+      font-family: var(--font-serif);
+      padding: 5px 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .key-badge .capo-indicator {
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      color: var(--accent-dim);
+      margin-left: 6px;
+    }
+
+    /* ---- Progressions ---- */
+    .prog-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-align: center;
+      font-style: italic;
+      margin: 6px 0 10px;
+      padding: 0 14px;
+      flex-shrink: 0;
+    }
+
+    .prog-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      padding: 0 14px;
+      overflow: hidden;
+    }
+
+    .prog-card {
+      background: var(--surface);
+      border-radius: var(--radius-chord);
+      padding: 10px 14px;
+      border: 1px solid var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    /* Card header */
+    .prog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .prog-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .prog-desc {
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    /* Nashville numbers row — secondary */
+    .prog-nash-row {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .prog-nash-mid {
+      font-size: 15px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      color: var(--text-secondary);
+      flex: 1;
+      text-align: center;
+    }
+
+    .prog-nash-spacer {
+      flex: 0 0 12px;
+    }
+
+    /* Chord names row — PRIMARY */
+    .prog-chord-row {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .prog-chord-big {
+      font-size: 26px;
+      font-weight: 700;
+      font-family: var(--font-serif);
+      flex: 1;
+      text-align: center;
+    }
+
+    .prog-chord-big.major { color: var(--color-major); }
+    .prog-chord-big.minor { color: var(--color-minor); }
+
+    .prog-arrow {
+      font-size: 11px;
+      color: var(--text-dim);
+      flex: 0 0 auto;
+    }
+
+    .prog-loop {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-left: 2px;
+      flex: 0 0 auto;
+    }
+
+    /* ---- Blues 12-bar grid ---- */
+    .blues-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      margin-top: 4px;
+    }
+
+    .blues-cell {
+      text-align: center;
+      padding: 3px 2px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .blues-cell-nash {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-weight: 500;
+    }
+
+    .blues-cell-chord {
+      font-size: 18px;
+      font-weight: 700;
+      font-family: var(--font-serif);
+      margin-top: 0px;
+    }
+
+    .blues-cell-chord.major { color: var(--color-major); }
+
+    /* ---- Bottom nav ---- */
+    .bottom-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px 14px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-family: var(--font-sans);
+      padding: 4px 0;
+      min-width: 80px;
+      cursor: pointer;
+    }
+
+    .nav-btn:first-child { text-align: left; }
+    .nav-btn:last-child { text-align: right; }
+    .nav-spacer { width: 80px; }
+
+    .dot-indicators { display: flex; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 4px; background: var(--text-dim); }
+    .dot.active { background: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="mockup-container">
+
+    <!-- 1: Key of G — no capo -->
+    <div class="mockup-wrapper">
+      <div class="mockup-label"><em>Key of G</em> — no capo</div>
+      <div class="phone-frame">
+        <div class="top-bar">
+          <span class="key-badge">Key of G</span>
+        </div>
+
+        <p class="prog-subtitle">Common progressions</p>
+
+        <div class="prog-cards">
+
+          <!-- 1-4-5 -->
+          <div class="prog-card">
+            <div class="prog-header">
+              <span class="prog-name">The 1-4-5</span>
+              <span class="prog-desc">Country, folk, blues, rock</span>
+            </div>
+            <div class="prog-nash-row">
+              <span class="prog-nash-mid">I</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">IV</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">V</span>
+              <span style="flex:0 0 16px"></span>
+            </div>
+            <div class="prog-chord-row">
+              <span class="prog-chord-big major">G</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big major">C</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big major">D</span>
+              <span class="prog-loop">&#8635;</span>
+            </div>
+          </div>
+
+          <!-- Pop Song -->
+          <div class="prog-card">
+            <div class="prog-header">
+              <span class="prog-name">The Pop Song</span>
+              <span class="prog-desc">Thousands of hits</span>
+            </div>
+            <div class="prog-nash-row">
+              <span class="prog-nash-mid">I</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">V</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">vi</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">IV</span>
+              <span style="flex:0 0 16px"></span>
+            </div>
+            <div class="prog-chord-row">
+              <span class="prog-chord-big major">G</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big major">D</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big minor">Em</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big major">C</span>
+              <span class="prog-loop">&#8635;</span>
+            </div>
+          </div>
+
+          <!-- Doo-Wop -->
+          <div class="prog-card">
+            <div class="prog-header">
+              <span class="prog-name">The Doo-Wop</span>
+              <span class="prog-desc">Stand By Me &amp; classics</span>
+            </div>
+            <div class="prog-nash-row">
+              <span class="prog-nash-mid">I</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">vi</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">IV</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">V</span>
+              <span style="flex:0 0 16px"></span>
+            </div>
+            <div class="prog-chord-row">
+              <span class="prog-chord-big major">G</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big minor">Em</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big major">C</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big major">D</span>
+              <span class="prog-loop">&#8635;</span>
+            </div>
+          </div>
+
+          <!-- 12-Bar Blues — Nashville ABOVE chord, consistent -->
+          <div class="prog-card">
+            <div class="prog-header">
+              <span class="prog-name">12-Bar Blues</span>
+              <span class="prog-desc">Blues, rock &amp; roll, R&amp;B</span>
+            </div>
+            <div class="blues-grid">
+              <div class="blues-cell">
+                <div class="blues-cell-nash">I</div>
+                <div class="blues-cell-chord major">G</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">I</div>
+                <div class="blues-cell-chord major">G</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">I</div>
+                <div class="blues-cell-chord major">G</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">I</div>
+                <div class="blues-cell-chord major">G</div>
+              </div>
+
+              <div class="blues-cell">
+                <div class="blues-cell-nash">IV</div>
+                <div class="blues-cell-chord major">C</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">IV</div>
+                <div class="blues-cell-chord major">C</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">I</div>
+                <div class="blues-cell-chord major">G</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">I</div>
+                <div class="blues-cell-chord major">G</div>
+              </div>
+
+              <div class="blues-cell">
+                <div class="blues-cell-nash">V</div>
+                <div class="blues-cell-chord major">D</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">IV</div>
+                <div class="blues-cell-chord major">C</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">I</div>
+                <div class="blues-cell-chord major">G</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">V</div>
+                <div class="blues-cell-chord major">D</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="bottom-nav">
+          <button class="nav-btn">&larr; chords</button>
+          <div class="dot-indicators"><span class="dot"></span><span class="dot active"></span></div>
+          <span class="nav-spacer"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2: Key of Bb with Capo 3 -->
+    <div class="mockup-wrapper">
+      <div class="mockup-label"><em>Key of B&#9837;</em> — capo 3, shapes shown</div>
+      <div class="phone-frame">
+        <div class="top-bar">
+          <span class="key-badge">Key of B&#9837; <span class="capo-indicator">&middot; Capo 3</span></span>
+        </div>
+
+        <p class="prog-subtitle">Common progressions</p>
+
+        <div class="prog-cards">
+
+          <!-- 1-4-5 -->
+          <div class="prog-card">
+            <div class="prog-header">
+              <span class="prog-name">The 1-4-5</span>
+              <span class="prog-desc">Country, folk, blues, rock</span>
+            </div>
+            <div class="prog-nash-row">
+              <span class="prog-nash-mid">I</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">IV</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">V</span>
+              <span style="flex:0 0 16px"></span>
+            </div>
+            <div class="prog-chord-row">
+              <span class="prog-chord-big major">G</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big major">C</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big major">D</span>
+              <span class="prog-loop">&#8635;</span>
+            </div>
+          </div>
+
+          <!-- Pop Song -->
+          <div class="prog-card">
+            <div class="prog-header">
+              <span class="prog-name">The Pop Song</span>
+              <span class="prog-desc">Thousands of hits</span>
+            </div>
+            <div class="prog-nash-row">
+              <span class="prog-nash-mid">I</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">V</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">vi</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">IV</span>
+              <span style="flex:0 0 16px"></span>
+            </div>
+            <div class="prog-chord-row">
+              <span class="prog-chord-big major">G</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big major">D</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big minor">Em</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big major">C</span>
+              <span class="prog-loop">&#8635;</span>
+            </div>
+          </div>
+
+          <!-- Doo-Wop -->
+          <div class="prog-card">
+            <div class="prog-header">
+              <span class="prog-name">The Doo-Wop</span>
+              <span class="prog-desc">Stand By Me &amp; classics</span>
+            </div>
+            <div class="prog-nash-row">
+              <span class="prog-nash-mid">I</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">vi</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">IV</span>
+              <span class="prog-nash-spacer"></span>
+              <span class="prog-nash-mid">V</span>
+              <span style="flex:0 0 16px"></span>
+            </div>
+            <div class="prog-chord-row">
+              <span class="prog-chord-big major">G</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big minor">Em</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big major">C</span>
+              <span class="prog-arrow">&rarr;</span>
+              <span class="prog-chord-big major">D</span>
+              <span class="prog-loop">&#8635;</span>
+            </div>
+          </div>
+
+          <!-- 12-Bar Blues -->
+          <div class="prog-card">
+            <div class="prog-header">
+              <span class="prog-name">12-Bar Blues</span>
+              <span class="prog-desc">Blues, rock &amp; roll, R&amp;B</span>
+            </div>
+            <div class="blues-grid">
+              <div class="blues-cell">
+                <div class="blues-cell-nash">I</div>
+                <div class="blues-cell-chord major">G</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">I</div>
+                <div class="blues-cell-chord major">G</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">I</div>
+                <div class="blues-cell-chord major">G</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">I</div>
+                <div class="blues-cell-chord major">G</div>
+              </div>
+
+              <div class="blues-cell">
+                <div class="blues-cell-nash">IV</div>
+                <div class="blues-cell-chord major">C</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">IV</div>
+                <div class="blues-cell-chord major">C</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">I</div>
+                <div class="blues-cell-chord major">G</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">I</div>
+                <div class="blues-cell-chord major">G</div>
+              </div>
+
+              <div class="blues-cell">
+                <div class="blues-cell-nash">V</div>
+                <div class="blues-cell-chord major">D</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">IV</div>
+                <div class="blues-cell-chord major">C</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">I</div>
+                <div class="blues-cell-chord major">G</div>
+              </div>
+              <div class="blues-cell">
+                <div class="blues-cell-nash">V</div>
+                <div class="blues-cell-chord major">D</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="bottom-nav">
+          <button class="nav-btn">&larr; chords</button>
+          <div class="dot-indicators"><span class="dot"></span><span class="dot active"></span></div>
+          <span class="nav-spacer"></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

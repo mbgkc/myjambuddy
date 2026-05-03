@@ -7,6 +7,19 @@
 (function () {
   'use strict';
 
+  // ---- Version ----
+  // Bump on every release. Drives help-overlay version display and
+  // service worker cache name.
+  var APP_VERSION = '2.1';
+
+  // ---- Storage helpers (private browsing / artifact env safe) ----
+  function lsGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function lsSet(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
+  }
+
   // ---- Music Theory Engine ----
   var NOTES   = ['A','Bb','B','C','C#','D','Eb','E','F','F#','G','Ab'];
   var DISPLAY = ['A','B\u266D','B','C','C\u266F','D','E\u266D','E','F','F\u266F','G','A\u266D'];
@@ -14,10 +27,19 @@
   var QUALITIES  = ['maj','min','min','maj','maj','min','dim'];
   var NASHVILLE  = ['I','ii','iii','IV','V','vi','vii\u00B0'];
   var PROGRESSIONS = [
-    { name: 'The 1-4-5',   sub: 'Country, folk, blues, rock', indices: [0, 3, 4] },
+    { name: 'The 1-4-5',    sub: 'Country, folk, blues, rock', indices: [0, 3, 4] },
     { name: 'The Pop Song', sub: 'Thousands of hits',          indices: [0, 4, 5, 3] },
-    { name: 'The Doo-Wop',  sub: 'Stand By Me & classics',    indices: [0, 5, 3, 4] },
+    { name: 'The Doo-Wop',  sub: 'Stand By Me & classics',     indices: [0, 5, 3, 4] },
   ];
+  // 12-bar blues — rendered as a 4-column × 3-row grid, not a row.
+  var BLUES_PATTERN = [
+    0, 0, 0, 0,   // I  I  I  I
+    3, 3, 0, 0,   // IV IV I  I
+    4, 3, 0, 4,   // V  IV I  V
+  ];
+
+  // Friendly roots for capo suggestions (F intentionally removed in V2.1).
+  var FRIENDLY_ROOTS = ['G', 'C', 'D', 'A', 'E'];
 
   function displayNote(semitone) {
     return DISPLAY[((semitone % 12) + 12) % 12];
@@ -51,6 +73,29 @@
     return displayNote(NOTES.indexOf(key) + 7) + '7';
   }
 
+  function getCapoOptions(key) {
+    var rootSemitone = NOTES.indexOf(key);
+    var options = [];
+    for (var fret = 1; fret <= 7; fret++) {
+      var shapeSemitone = ((rootSemitone - fret) + 12) % 12;
+      var shapeNote = NOTES[shapeSemitone];
+      if (FRIENDLY_ROOTS.indexOf(shapeNote) !== -1) {
+        options.push({ fret: fret, root: shapeNote });
+      }
+    }
+    return options.slice(0, 2);
+  }
+
+  function shapeKeyForCapo(key, capoFret) {
+    return NOTES[((NOTES.indexOf(key) - capoFret) + 12) % 12];
+  }
+
+  function ordinal(n) {
+    var s = ['th', 'st', 'nd', 'rd'];
+    var v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+
   // ---- State ----
   var state = {
     panel: 0,           // 0 = keys, 1 = chords, 2 = progressions
@@ -61,6 +106,10 @@
     showMore: false,
     wakeLockActive: false,
     wakeLockObj: null,
+    capoFret: null,        // null or integer 1-7
+    capoRoot: null,        // null or friendly root key string ("G", "C"...)
+    capoOptions: [],       // computed when key selected: [{fret, root}, ...]
+    capoExpanded: false,   // is the capo pill picker visible?
   };
 
   // ---- DOM refs ----
@@ -86,11 +135,19 @@
   var keyBadgeName  = $('key-badge-name');
   var clearIndicator = $('clear-indicator');
   var keyBadgeProgName = $('key-badge-prog-name');
+  var progCapoIndicator = $('prog-capo-indicator');
 
   var chordGrid   = $('chord-grid');
   var relMinorEl  = $('relative-minor');
   var v7El        = $('v7-chord');
   var progCards   = $('prog-cards');
+  var infoRow     = $('info-row');
+
+  var capoRowCollapsed = $('capo-row-collapsed');
+  var capoRowExpanded  = $('capo-row-expanded');
+  var capoBtn          = $('capo-btn');
+  var capoBtnText      = $('capo-btn-text');
+  var capoBtnX         = $('capo-btn-x');
 
   var navBackKeys   = $('nav-back-keys');
   var navToProg     = $('nav-to-prog');
@@ -126,6 +183,8 @@
     state.highlighted = {};
     state.highlightCount = 0;
     state.showMore = false;
+    state.capoOptions = [];
+    resetCapo();
     moreKeysBtn.classList.remove('hidden');
     otherKeys.classList.add('hidden');
     moreKeysBtn.setAttribute('aria-expanded', 'false');
@@ -138,6 +197,9 @@
     state.chords = getChords(key);
     state.highlighted = {};
     state.highlightCount = 0;
+    state.capoOptions = getCapoOptions(key);
+    resetCapo();
+    renderCapoRow();
     renderChords();
     renderProgressions();
     updateInfoRow();
@@ -149,18 +211,33 @@
     var display = getDisplayKey(state.selectedKey);
     keyBadgeName.textContent = display;
     keyBadgeProgName.textContent = display;
+    if (state.capoFret !== null) {
+      progCapoIndicator.textContent = ' · Capo ' + state.capoFret;
+      progCapoIndicator.classList.remove('hidden');
+    } else {
+      progCapoIndicator.textContent = '';
+      progCapoIndicator.classList.add('hidden');
+    }
   }
 
   // ---- Chord rendering ----
   function renderChords() {
     chordGrid.innerHTML = '';
-    state.chords.forEach(function (chord, i) {
+    var hasCapo = state.capoFret !== null;
+    var displayChords = hasCapo
+      ? getChords(shapeKeyForCapo(state.selectedKey, state.capoFret))
+      : state.chords;
+
+    displayChords.forEach(function (chord, i) {
+      var actual = state.chords[i];
       var isRoot = i === 0;
       var btn = document.createElement('button');
       btn.className = 'chord-btn' + (isRoot ? ' root' : '');
       btn.setAttribute('data-index', i);
       btn.setAttribute('aria-label',
-        chord.label + ', ' + chord.quality + ', ' + chord.nash);
+        hasCapo
+          ? chord.label + ' shape (sounds ' + actual.label + '), ' + chord.nash
+          : chord.label + ', ' + chord.quality + ', ' + chord.nash);
       btn.style.setProperty('--chord-color', CHORD_COLORS[chord.quality]);
       btn.style.setProperty('--highlight-bg', CHORD_COLORS[chord.quality] + '18');
 
@@ -179,11 +256,29 @@
         nameSpan.appendChild(suffSpan);
       }
 
+      btn.appendChild(nameSpan);
+
+      if (hasCapo) {
+        if (isRoot) {
+          var actualRoot = document.createElement('span');
+          actualRoot.className = 'chord-actual-root';
+          var actualLabel = document.createElement('span');
+          actualLabel.className = 'chord-actual-label';
+          actualLabel.textContent = 'actual ';
+          actualRoot.appendChild(actualLabel);
+          actualRoot.appendChild(document.createTextNode(actual.label));
+          btn.appendChild(actualRoot);
+        } else {
+          var actualSmall = document.createElement('span');
+          actualSmall.className = 'chord-actual';
+          actualSmall.textContent = actual.label;
+          btn.appendChild(actualSmall);
+        }
+      }
+
       var nashSpan = document.createElement('span');
       nashSpan.className = 'chord-nash';
       nashSpan.textContent = chord.nash;
-
-      btn.appendChild(nameSpan);
       btn.appendChild(nashSpan);
 
       btn.addEventListener('click', function () {
@@ -192,6 +287,8 @@
 
       chordGrid.appendChild(btn);
     });
+
+    updateChordHighlights();
   }
 
   // ---- Chord highlighting ----
@@ -232,17 +329,138 @@
     }
   }
 
+  // ---- Capo ----
+  function resetCapo() {
+    state.capoFret = null;
+    state.capoRoot = null;
+    state.capoExpanded = false;
+  }
+
+  function renderCapoRow() {
+    var hasCapo = state.capoFret !== null;
+    var expanded = state.capoExpanded;
+
+    if (expanded) {
+      capoRowCollapsed.classList.add('hidden');
+      capoRowExpanded.classList.remove('hidden');
+      infoRow.classList.add('no-top-border');
+
+      // Rebuild pill list (label + pills)
+      capoRowExpanded.innerHTML = '';
+      var labelEl = document.createElement('span');
+      labelEl.className = 'capo-expand-label';
+      labelEl.innerHTML = 'Capo<span class="capo-instrument-tag">guitar</span>';
+      capoRowExpanded.appendChild(labelEl);
+
+      var pills = [{ fret: null, root: null, label: 'None' }].concat(
+        state.capoOptions.map(function (opt) {
+          return {
+            fret: opt.fret,
+            root: opt.root,
+            label: ordinal(opt.fret) + ' · root ' + getDisplayKey(opt.root),
+          };
+        })
+      );
+
+      pills.forEach(function (p) {
+        var pill = document.createElement('button');
+        pill.className = 'capo-pill';
+        pill.type = 'button';
+        if ((p.fret === null && state.capoFret === null) ||
+            (p.fret !== null && p.fret === state.capoFret)) {
+          pill.classList.add('selected');
+        }
+        pill.textContent = p.label;
+        pill.addEventListener('click', function () {
+          selectCapo(p.fret, p.root);
+        });
+        capoRowExpanded.appendChild(pill);
+      });
+    } else {
+      capoRowCollapsed.classList.remove('hidden');
+      capoRowExpanded.classList.add('hidden');
+      infoRow.classList.remove('no-top-border');
+
+      if (hasCapo) {
+        capoBtn.classList.add('active');
+        capoBtn.setAttribute('aria-expanded', 'false');
+        capoBtnText.innerHTML = 'Capo ' + state.capoFret +
+          ' <span class="capo-btn-sub">root ' + getDisplayKey(state.capoRoot) + '</span>';
+        capoBtnX.classList.remove('hidden');
+      } else {
+        capoBtn.classList.remove('active');
+        capoBtn.setAttribute('aria-expanded', 'false');
+        capoBtnText.textContent = 'Capo';
+        capoBtnX.classList.add('hidden');
+      }
+    }
+  }
+
+  function openCapoPicker() {
+    state.capoExpanded = true;
+    renderCapoRow();
+  }
+
+  function selectCapo(fret, root) {
+    state.capoFret = fret;
+    state.capoRoot = root;
+    state.capoExpanded = false;
+    renderCapoRow();
+    renderChords();
+    renderProgressions();
+    updateInfoRow();
+    updateKeyBadges();
+  }
+
+  function clearCapo() {
+    state.capoFret = null;
+    state.capoRoot = null;
+    state.capoExpanded = false;
+    renderCapoRow();
+    renderChords();
+    renderProgressions();
+    updateInfoRow();
+    updateKeyBadges();
+  }
+
+  // Tap behavior on the collapsed capo button:
+  //   - inactive (no capo set): tap opens the picker.
+  //   - active (capo set): tap anywhere on the button clears the capo.
+  // The ✕ glyph stays as a visual affordance cue but isn't a separate target.
+  capoBtn.addEventListener('click', function () {
+    if (state.capoFret !== null) {
+      clearCapo();
+    } else {
+      openCapoPicker();
+    }
+  });
+
   // ---- Info row ----
   function updateInfoRow() {
-    relMinorEl.textContent = getRelativeMinor(state.selectedKey);
-    v7El.textContent = getV7(state.selectedKey);
+    var hasCapo = state.capoFret !== null;
+    if (hasCapo) {
+      var shapeKey = shapeKeyForCapo(state.selectedKey, state.capoFret);
+      // Relative minor: shape (actual)
+      relMinorEl.innerHTML = getRelativeMinor(shapeKey) +
+        ' <span class="info-actual">(' + getRelativeMinor(state.selectedKey) + ')</span>';
+      // Common swap: shape V7
+      v7El.textContent = getV7(shapeKey);
+    } else {
+      relMinorEl.textContent = getRelativeMinor(state.selectedKey);
+      v7El.textContent = getV7(state.selectedKey);
+    }
   }
 
   // ---- Progressions ----
   function renderProgressions() {
     progCards.innerHTML = '';
+    var hasCapo = state.capoFret !== null;
+    var displayChords = hasCapo
+      ? getChords(shapeKeyForCapo(state.selectedKey, state.capoFret))
+      : state.chords;
+
     PROGRESSIONS.forEach(function (prog) {
-      var pChords = prog.indices.map(function (i) { return state.chords[i]; });
+      var pChords = prog.indices.map(function (i) { return displayChords[i]; });
       var nashNums = prog.indices.map(function (i) { return NASHVILLE[i]; });
 
       var card = document.createElement('div');
@@ -284,19 +502,47 @@
       });
       card.appendChild(chordRow);
 
-      // Arrow row
-      var arrowRow = document.createElement('div');
-      arrowRow.className = 'prog-arrow-row';
-      pChords.forEach(function (_, ci) {
-        var s = document.createElement('span');
-        s.className = 'prog-arrow';
-        s.textContent = ci < pChords.length - 1 ? '\u2192' : '\u21BB';
-        arrowRow.appendChild(s);
-      });
-      card.appendChild(arrowRow);
-
       progCards.appendChild(card);
     });
+
+    // 12-bar blues card \u2014 special-cased 4-column \u00D7 3-row grid
+    var bluesCard = document.createElement('div');
+    bluesCard.className = 'prog-card prog-card-blues';
+
+    var bluesHeader = document.createElement('div');
+    bluesHeader.className = 'prog-header';
+    var bluesName = document.createElement('span');
+    bluesName.className = 'prog-name';
+    bluesName.textContent = '12-Bar Blues';
+    var bluesDesc = document.createElement('span');
+    bluesDesc.className = 'prog-desc';
+    bluesDesc.textContent = 'Blues, rock & roll, R&B';
+    bluesHeader.appendChild(bluesName);
+    bluesHeader.appendChild(bluesDesc);
+    bluesCard.appendChild(bluesHeader);
+
+    var bluesGrid = document.createElement('div');
+    bluesGrid.className = 'blues-grid';
+    BLUES_PATTERN.forEach(function (idx) {
+      var chord = displayChords[idx];
+      var cell = document.createElement('div');
+      cell.className = 'blues-cell';
+
+      var cellNash = document.createElement('div');
+      cellNash.className = 'blues-cell-nash';
+      cellNash.textContent = NASHVILLE[idx];
+
+      var cellChord = document.createElement('div');
+      cellChord.className = 'blues-cell-chord';
+      cellChord.style.color = CHORD_COLORS[chord.quality];
+      cellChord.textContent = chord.label;
+
+      cell.appendChild(cellNash);
+      cell.appendChild(cellChord);
+      bluesGrid.appendChild(cell);
+    });
+    bluesCard.appendChild(bluesGrid);
+    progCards.appendChild(bluesCard);
   }
 
   // ---- Help overlay ----
@@ -389,6 +635,57 @@
     }
   });
 
+  // ---- Theme ----
+  var themePillBtns = document.querySelectorAll('[data-theme-set]');
+  var themeStatusEl = $('theme-status');
+  var themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  var lightMQ = window.matchMedia('(prefers-color-scheme: light)');
+
+  function effectiveTheme(theme) {
+    if (theme === 'auto') return lightMQ.matches ? 'light' : 'dark';
+    return theme;
+  }
+
+  function updateThemeStatus(theme) {
+    if (!themeStatusEl) return;
+    themeStatusEl.textContent = theme === 'auto'
+      ? 'following system: ' + effectiveTheme(theme)
+      : '';
+  }
+
+  function updateThemeColorMeta(theme) {
+    if (!themeColorMeta) return;
+    themeColorMeta.setAttribute(
+      'content',
+      effectiveTheme(theme) === 'light' ? '#f5f0e6' : '#141210'
+    );
+  }
+
+  function setTheme(theme) {
+    document.body.setAttribute('data-theme', theme);
+    lsSet('themePref', theme);
+    themePillBtns.forEach(function (b) {
+      b.classList.toggle('active', b.dataset.themeSet === theme);
+    });
+    updateThemeStatus(theme);
+    updateThemeColorMeta(theme);
+  }
+
+  themePillBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setTheme(btn.dataset.themeSet);
+    });
+  });
+
+  lightMQ.addEventListener('change', function () {
+    if (document.body.getAttribute('data-theme') === 'auto') {
+      updateThemeStatus('auto');
+      updateThemeColorMeta('auto');
+    }
+  });
+
+  setTheme(lsGet('themePref') || 'auto');
+
   // ---- Swipe gestures ----
   var touchStartX = null;
   var touchEndX = null;
@@ -458,6 +755,9 @@
 
   // ---- Init ----
   updateWakeButtons();
+
+  var helpVersionEl = $('help-version-number');
+  if (helpVersionEl) helpVersionEl.textContent = APP_VERSION;
 
   // ---- Service Worker Registration ----
   if ('serviceWorker' in navigator) {

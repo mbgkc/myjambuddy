@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#141210">
+  <title>MyJamBuddy V2 — Mockup v6: Capo below grid</title>
+  <style>
+    :root {
+      --bg: #141210;
+      --surface: #1e1c18;
+      --accent: #d4a54a;
+      --accent-dim: #8a6e30;
+      --text-primary: #ece5d8;
+      --text-secondary: #9a917f;
+      --text-dim: #4a4538;
+      --color-major: #d4a54a;
+      --color-minor: #7ba7c4;
+      --color-dim: #b07a8a;
+      --font-serif: 'Georgia', 'Times New Roman', serif;
+      --font-sans: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --radius-chord: 14px;
+      --radius-ui: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: #0a0908;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mockup-container {
+      display: flex;
+      gap: 28px;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px;
+      flex-wrap: wrap;
+    }
+
+    .mockup-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .mockup-label {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 12px;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      max-width: 360px;
+    }
+
+    .mockup-label em {
+      color: var(--accent);
+      font-style: normal;
+    }
+
+    .phone-frame {
+      width: 360px;
+      height: 700px;
+      background: var(--bg);
+      border-radius: 28px;
+      border: 2px solid #2a2824;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 0%, rgba(180,130,60,0.05) 0%, transparent 60%);
+      z-index: 0;
+    }
+
+    .phone-frame > * { position: relative; z-index: 1; }
+
+    /* ---- Top bar ---- */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 14px 0;
+      flex-shrink: 0;
+    }
+
+    .help-btn {
+      background: none;
+      border: 1px solid var(--text-dim);
+      border-radius: var(--radius-ui);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .key-badge {
+      background: var(--surface);
+      border: 1px solid var(--text-dim);
+      border-radius: var(--radius-ui);
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+      font-family: var(--font-serif);
+      padding: 5px 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .wake-btn {
+      background: none;
+      border: 1px solid var(--text-dim);
+      color: var(--text-secondary);
+      font-size: 10px;
+      padding: 5px 8px;
+      border-radius: var(--radius-ui);
+      line-height: 1.2;
+      text-align: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* ---- Chord grid ---- */
+    .chord-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
+      flex: 1;
+      padding: 10px 14px 0;
+    }
+
+    .chord-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--text-dim);
+      border-radius: var(--radius-chord);
+      padding: 10px 4px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .chord-btn.root { grid-column: 1 / 3; }
+
+    .chord-name {
+      font-family: var(--font-serif);
+      color: var(--text-primary);
+      line-height: 1.1;
+      display: flex;
+      align-items: baseline;
+    }
+
+    .chord-note { font-size: 40px; font-weight: 700; }
+    .root .chord-note { font-size: 52px; }
+    .chord-suffix { font-size: 24px; font-weight: 500; }
+    .root .chord-suffix { font-size: 30px; }
+
+    /* Actual chord labels (from v5 refinements) */
+    .chord-actual {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-weight: 500;
+      margin-top: 1px;
+    }
+
+    .chord-actual-root {
+      font-size: 15px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .chord-actual-label {
+      font-size: 10px;
+      color: var(--text-dim);
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .chord-nash {
+      font-size: 16px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-weight: 500;
+    }
+    .root .chord-nash { font-size: 18px; }
+
+    /* ---- Capo row (below grid, above info row) ---- */
+    .capo-row {
+      display: flex;
+      align-items: center;
+      padding: 8px 18px;
+      border-top: 1px solid var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    /* Collapsed: just the capo button */
+    .capo-btn {
+      background: var(--surface);
+      border: 1px solid var(--text-dim);
+      border-radius: var(--radius-ui);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      padding: 5px 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .capo-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(212, 165, 74, 0.08);
+    }
+
+    .capo-btn-sub {
+      font-size: 10px;
+      font-weight: 400;
+      opacity: 0.7;
+      margin-left: 4px;
+    }
+
+    /* Expanded: pills */
+    .capo-row-expanded {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      border-top: 1px solid var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .capo-expand-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-right: 2px;
+      flex-shrink: 0;
+    }
+
+    .capo-pill {
+      background: var(--surface);
+      border: 1px solid var(--text-dim);
+      border-radius: 16px;
+      padding: 4px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      white-space: nowrap;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+    }
+
+    .capo-pill.selected {
+      border-color: var(--accent);
+      background: rgba(212, 165, 74, 0.1);
+      color: var(--accent);
+    }
+
+    /* ---- Info row ---- */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 18px;
+      border-top: 1px solid var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .info-row.no-top-border {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    .info-item.right { text-align: right; }
+
+    .info-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: block;
+    }
+
+    .info-value {
+      font-size: 21px;
+      font-weight: 700;
+      font-family: var(--font-serif);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .info-value.minor { color: var(--color-minor); }
+    .info-value.major { color: var(--color-major); }
+    .info-value-row { display: flex; align-items: baseline; justify-content: flex-end; gap: 4px; margin-top: 2px; }
+    .info-context { font-size: 13px; font-weight: 400; color: var(--text-secondary); }
+
+    /* ---- Bottom nav ---- */
+    .bottom-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px 14px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-family: var(--font-sans);
+      padding: 4px 0;
+      min-width: 80px;
+      cursor: pointer;
+    }
+
+    .nav-btn:first-child { text-align: left; }
+    .nav-btn:last-child { text-align: right; }
+
+    .dot-indicators { display: flex; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 4px; background: var(--text-dim); }
+    .dot.active { background: var(--accent); }
+
+    /* ---- Help overlay ---- */
+    .help-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .help-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .help-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--text-dim);
+      border-radius: 16px;
+      padding: 24px 20px;
+      max-width: 340px;
+      width: 100%;
+      z-index: 1;
+    }
+
+    .help-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 16px;
+      font-family: var(--font-serif);
+    }
+
+    .help-body {
+      font-size: 13px;
+      color: var(--text-primary);
+      line-height: 1.7;
+    }
+
+    .help-body p {
+      margin: 0 0 12px;
+    }
+
+    .help-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .help-body .accent {
+      color: var(--accent);
+    }
+
+    .help-close-btn {
+      margin-top: 20px;
+      width: 100%;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 12px 0;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="mockup-container">
+
+    <!-- 1: Key of G — no capo, button says "Capo" -->
+    <div class="mockup-wrapper">
+      <div class="mockup-label"><em>Key of G</em> — capo button below grid, collapsed</div>
+      <div class="phone-frame">
+        <div class="top-bar">
+          <button class="help-btn">?</button>
+          <span class="key-badge">Key of G</span>
+          <button class="wake-btn">Keep<br>screen on</button>
+        </div>
+
+        <div class="chord-grid">
+          <div class="chord-btn root">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-major)">G</span></span>
+            <span class="chord-nash">I</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-minor)">A</span><span class="chord-suffix" style="color:var(--color-minor)">m</span></span>
+            <span class="chord-nash">ii</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-minor)">B</span><span class="chord-suffix" style="color:var(--color-minor)">m</span></span>
+            <span class="chord-nash">iii</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-major)">C</span></span>
+            <span class="chord-nash">IV</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-major)">D</span></span>
+            <span class="chord-nash">V</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-minor)">E</span><span class="chord-suffix" style="color:var(--color-minor)">m</span></span>
+            <span class="chord-nash">vi</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-dim)">F&#9839;</span><span class="chord-suffix" style="color:var(--color-dim)">dim</span></span>
+            <span class="chord-nash">vii&deg;</span>
+          </div>
+        </div>
+
+        <div class="capo-row">
+          <button class="capo-btn">Capo</button>
+        </div>
+
+        <div class="info-row">
+          <div class="info-item">
+            <span class="info-label">Relative minor</span>
+            <span class="info-value minor">Em</span>
+          </div>
+          <div class="info-item right">
+            <span class="info-label">Common swap</span>
+            <span class="info-value-row">
+              <span class="info-value major">D7</span>
+              <span class="info-context">for V</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <button class="nav-btn">&larr; keys</button>
+          <div class="dot-indicators"><span class="dot active"></span><span class="dot"></span></div>
+          <button class="nav-btn">progressions &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2: Bb — capo tapped, pills expanded -->
+    <div class="mockup-wrapper">
+      <div class="mockup-label"><em>Key of B&#9837;</em> — capo tapped, options expand</div>
+      <div class="phone-frame">
+        <div class="top-bar">
+          <button class="help-btn">?</button>
+          <span class="key-badge">Key of B&#9837;</span>
+          <button class="wake-btn">Keep<br>screen on</button>
+        </div>
+
+        <div class="chord-grid">
+          <div class="chord-btn root">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-major)">B&#9837;</span></span>
+            <span class="chord-nash">I</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-minor)">C</span><span class="chord-suffix" style="color:var(--color-minor)">m</span></span>
+            <span class="chord-nash">ii</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-minor)">D</span><span class="chord-suffix" style="color:var(--color-minor)">m</span></span>
+            <span class="chord-nash">iii</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-major)">E&#9837;</span></span>
+            <span class="chord-nash">IV</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-major)">F</span></span>
+            <span class="chord-nash">V</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-minor)">G</span><span class="chord-suffix" style="color:var(--color-minor)">m</span></span>
+            <span class="chord-nash">vi</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-dim)">A</span><span class="chord-suffix" style="color:var(--color-dim)">dim</span></span>
+            <span class="chord-nash">vii&deg;</span>
+          </div>
+        </div>
+
+        <div class="capo-row-expanded">
+          <span class="capo-expand-label">Capo</span>
+          <span class="capo-pill selected">None</span>
+          <span class="capo-pill">1st &middot; root A</span>
+          <span class="capo-pill">3rd &middot; root G</span>
+        </div>
+
+        <div class="info-row no-top-border">
+          <div class="info-item">
+            <span class="info-label">Relative minor</span>
+            <span class="info-value minor">Gm</span>
+          </div>
+          <div class="info-item right">
+            <span class="info-label">Common swap</span>
+            <span class="info-value-row">
+              <span class="info-value major">F7</span>
+              <span class="info-context">for V</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <button class="nav-btn">&larr; keys</button>
+          <div class="dot-indicators"><span class="dot active"></span><span class="dot"></span></div>
+          <button class="nav-btn">progressions &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3: Bb — Capo 3 selected, grid transformed -->
+    <div class="mockup-wrapper">
+      <div class="mockup-label"><em>Key of B&#9837;</em> — capo 3 active, grid transformed</div>
+      <div class="phone-frame">
+        <div class="top-bar">
+          <button class="help-btn">?</button>
+          <span class="key-badge">Key of B&#9837;</span>
+          <button class="wake-btn">Keep<br>screen on</button>
+        </div>
+
+        <div class="chord-grid">
+          <div class="chord-btn root">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-major)">G</span></span>
+            <span class="chord-actual-root"><span class="chord-actual-label">actual </span>B&#9837;</span>
+            <span class="chord-nash">I</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-minor)">A</span><span class="chord-suffix" style="color:var(--color-minor)">m</span></span>
+            <span class="chord-actual">Cm</span>
+            <span class="chord-nash">ii</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-minor)">B</span><span class="chord-suffix" style="color:var(--color-minor)">m</span></span>
+            <span class="chord-actual">Dm</span>
+            <span class="chord-nash">iii</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-major)">C</span></span>
+            <span class="chord-actual">E&#9837;</span>
+            <span class="chord-nash">IV</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-major)">D</span></span>
+            <span class="chord-actual">F</span>
+            <span class="chord-nash">V</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-minor)">E</span><span class="chord-suffix" style="color:var(--color-minor)">m</span></span>
+            <span class="chord-actual">Gm</span>
+            <span class="chord-nash">vi</span>
+          </div>
+          <div class="chord-btn">
+            <span class="chord-name"><span class="chord-note" style="color:var(--color-dim)">F&#9839;</span><span class="chord-suffix" style="color:var(--color-dim)">dim</span></span>
+            <span class="chord-actual">Adim</span>
+            <span class="chord-nash">vii&deg;</span>
+          </div>
+        </div>
+
+        <div class="capo-row">
+          <button class="capo-btn active">Capo 3 <span class="capo-btn-sub">root G</span></button>
+        </div>
+
+        <div class="info-row">
+          <div class="info-item">
+            <span class="info-label">Relative minor</span>
+            <span class="info-value minor">Em <span style="font-size:11px;color:var(--text-dim);font-family:var(--font-sans)">(Gm)</span></span>
+          </div>
+          <div class="info-item right">
+            <span class="info-label">Common swap</span>
+            <span class="info-value-row">
+              <span class="info-value major">D7</span>
+              <span class="info-context">for V</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <button class="nav-btn">&larr; keys</button>
+          <div class="dot-indicators"><span class="dot active"></span><span class="dot"></span></div>
+          <button class="nav-btn">progressions &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4: Help overlay with capo last -->
+    <div class="mockup-wrapper">
+      <div class="mockup-label"><em>Help overlay</em> — capo explained last</div>
+      <div class="phone-frame">
+        <div class="help-overlay">
+          <div class="help-backdrop"></div>
+          <div class="help-card">
+            <h2 class="help-title">Quick guide</h2>
+            <div class="help-body">
+              <p><strong class="accent">Pick a key</strong> — tap the key someone calls out and you'll see all the chords that fit.</p>
+              <p><strong class="accent">Tap chords to highlight</strong> — tap to mark the chords for the current song. Tap again to remove.</p>
+              <p><strong class="accent">Nashville numbers</strong> — the roman numerals (I, ii, IV, V&hellip;) under each chord. "Go to the 5" means the V chord.</p>
+              <p><strong class="accent">Progressions</strong> — swipe left to see common chord patterns in your key.</p>
+              <p><strong class="accent">Keep screen on</strong> — tap so your phone won't go dark mid-song.</p>
+              <p><strong class="accent">Capo</strong> — tap the Capo button below the chords to pick a capo position. The chord names will change to show the shapes your fingers play. The smaller text beneath each chord is the actual note sounding. The root chord says "actual" so you always know the real key.</p>
+            </div>
+            <button class="help-close-btn">Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

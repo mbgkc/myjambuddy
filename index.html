@@ -55,6 +55,14 @@
           <button class="key-btn other" data-key="Ab" aria-label="Key of A flat">A&#9837;</button>
         </div>
       </div>
+
+      <div class="theme-row" role="group" aria-label="Theme">
+        <span class="theme-row-label">Theme</span>
+        <button class="theme-pill" data-theme-set="light" aria-label="Light theme">Light</button>
+        <button class="theme-pill" data-theme-set="dark" aria-label="Dark theme">Dark</button>
+        <button class="theme-pill" data-theme-set="auto" aria-label="Auto theme, follow system">Auto</button>
+        <span class="theme-status-inline" id="theme-status" aria-live="polite"></span>
+      </div>
     </div>
 
     <!-- ===== PANEL 1: CHORDS ===== -->
@@ -76,8 +84,20 @@
         <!-- Filled dynamically by JS -->
       </div>
 
+      <!-- Capo row (collapsed: button; expanded: pills) -->
+      <div id="capo-row-collapsed" class="capo-row">
+        <button id="capo-btn" class="capo-btn" aria-haspopup="true" aria-expanded="false">
+          <span id="capo-btn-text">Capo</span>
+          <span id="capo-btn-x" class="capo-btn-x hidden" aria-label="Clear capo">&#10005;</span>
+        </button>
+      </div>
+      <div id="capo-row-expanded" class="capo-row-expanded hidden" role="group" aria-label="Capo options">
+        <span class="capo-expand-label">Capo</span>
+        <!-- Pills filled dynamically by JS -->
+      </div>
+
       <!-- Info row -->
-      <div class="info-row">
+      <div id="info-row" class="info-row">
         <div class="info-item">
           <span class="info-label">Relative minor</span>
           <span id="relative-minor" class="info-value minor"></span>
@@ -107,7 +127,7 @@
       <!-- Top bar -->
       <div class="top-bar prog-top">
         <span id="key-badge-prog" class="key-badge display-only">
-          Key of <span id="key-badge-prog-name"></span>
+          Key of <span id="key-badge-prog-name"></span><span id="prog-capo-indicator" class="capo-indicator hidden"></span>
         </span>
       </div>
 
@@ -135,13 +155,15 @@
         <h2 class="help-title">Quick guide</h2>
         <div class="help-body">
           <p><strong class="accent">Pick a key</strong> — tap the key someone calls out and you'll see all the chords that fit.</p>
-          <p><strong class="accent">Tap chords to highlight</strong> — if they call out specific chords, tap them so they stand out. Tap again to unhighlight.</p>
-          <p><strong class="accent">Nashville numbers</strong> — the roman numerals (I, ii, IV, V&hellip;) under each chord. When someone says "go to the 5," that's the V chord.</p>
-          <p><strong class="minor-text">Lowercase = minor</strong>, <strong class="major-text">UPPERCASE = major</strong>. The color tells you too.</p>
-          <p><strong class="accent">Progressions</strong> — swipe left from the chords screen to see common chord patterns spelled out in your key.</p>
-          <p><strong class="accent">Keep screen on</strong> — tap this on the home screen so your phone won't go dark mid-song.</p>
+          <p><strong class="accent">Tap chords to highlight</strong> — tap to mark the chords for the current song. Tap again to remove.</p>
+          <p><strong class="accent">Nashville numbers</strong> — the roman numerals (I, ii, IV, V&hellip;) under each chord. "Go to the 5" means the V chord.</p>
+          <p><strong class="accent">Progressions</strong> — swipe left to see common chord patterns in your key.</p>
+          <p><strong class="accent">Capo</strong> — tap the Capo button below the chords to pick a position. The suggestions are picked to make fingering easier on guitar, with familiar open chords. The chord names will change to show the shapes your fingers play. The smaller text beneath each chord is the actual note sounding. The root chord says "actual" so you always know the real key.</p>
+          <p><strong class="accent">Keep screen on</strong> — tap so your screen doesn't turn off mid-song.</p>
+          <p><strong class="accent">Light/Dark Mode</strong> — pick light, dark, or auto. Auto follows your phone settings.</p>
         </div>
         <button id="help-got-it" class="help-close-btn">Got it</button>
+        <div class="help-version">v<span id="help-version-number">2.1</span></div>
       </div>
     </div>
   </div>
