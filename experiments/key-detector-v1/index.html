@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#141210">
+  <meta name="robots" content="noindex">
+  <title>Key Detector v1 — MJB experiment</title>
+  <style>
+    :root {
+      --bg: #141210;
+      --surface: #1e1c18;
+      --accent: #d4a54a;
+      --accent-dim: #8a6e30;
+      --text-primary: #ece5d8;
+      --text-secondary: #9a917f;
+      --text-dim: #4a4538;
+      --color-major: #d4a54a;
+      --color-minor: #7ba7c4;
+      --font-serif: 'Georgia', 'Times New Roman', serif;
+      --font-sans: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 0%, rgba(180,130,60,0.05) 0%, transparent 60%);
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 20px 20px;
+      position: relative;
+    }
+
+    .kd-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--accent);
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    .kd-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-top: 4px;
+    }
+
+    .screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      text-align: center;
+    }
+
+    .screen.active { display: flex; }
+
+    .big-btn {
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      color: var(--accent);
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      padding: 34px 16px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+    }
+
+    .big-btn:active { background: rgba(212, 165, 74, 0.12); }
+
+    .quiet-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 15px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+
+    .hint { font-size: 14px; color: var(--text-secondary); line-height: 1.6; max-width: 320px; }
+    .hint strong { color: var(--text-primary); font-weight: 600; }
+
+    .counter { font-size: 15px; color: var(--text-secondary); }
+    .counter b { color: var(--accent); font-family: var(--font-serif); font-size: 18px; }
+
+    .status-msg {
+      font-size: 14px;
+      color: var(--color-minor);
+      min-height: 20px;
+      line-height: 1.5;
+    }
+
+    /* listening */
+    .listening-word {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 16px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--text-dim);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 8px;
+      background: var(--accent);
+      transition: width 0.15s linear;
+    }
+
+    .progress-label { font-size: 15px; color: var(--text-secondary); }
+
+    /* results */
+    .results-title {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .result-btn {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--text-dim);
+      border-radius: 14px;
+      padding: 16px 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .result-btn:active { border-color: var(--accent); background: rgba(212, 165, 74, 0.1); }
+
+    .result-top { display: flex; align-items: baseline; justify-content: space-between; }
+
+    .result-key { font-family: var(--font-serif); font-size: 27px; font-weight: 700; }
+    .result-key.major { color: var(--color-major); }
+    .result-key.minor { color: var(--color-minor); }
+
+    .result-pct { font-size: 16px; color: var(--text-secondary); font-weight: 600; }
+
+    .result-bar-track { height: 7px; border-radius: 4px; background: rgba(74,69,56,0.5); overflow: hidden; }
+    .result-bar { height: 100%; border-radius: 4px; background: var(--accent-dim); }
+    .result-btn:first-of-type .result-bar { background: var(--accent); }
+
+    /* manual picker */
+    .picker-section-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      align-self: flex-start;
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .picker-key-btn {
+      background: var(--surface);
+      border: 1px solid var(--text-dim);
+      border-radius: 10px;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      padding: 13px 0;
+      cursor: pointer;
+    }
+
+    .picker-key-btn.major { color: var(--color-major); }
+    .picker-key-btn.minor { color: var(--color-minor); }
+    .picker-key-btn:active { border-color: var(--accent); }
+
+    .screen-scroll {
+      justify-content: flex-start;
+      overflow-y: auto;
+      padding-top: 12px;
+    }
+
+    /* end of session */
+    .end-count {
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .footer-note {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-align: center;
+      line-height: 1.6;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div>
+      <div class="kd-title">KEY DETECTOR</div>
+      <div class="kd-sub">MJB experiment &middot; v1</div>
+    </div>
+
+    <!-- State 1: setup -->
+    <section class="screen" id="scr-setup">
+      <p class="hint">One-time setup, best done at home: enable the mic, then leave this page bookmarked. <strong>Audio never leaves your phone.</strong></p>
+      <button class="big-btn" id="btn-enable">ENABLE MIC</button>
+      <p class="status-msg" id="setup-msg"></p>
+    </section>
+
+    <!-- State 2: idle -->
+    <section class="screen" id="scr-idle">
+      <button class="big-btn" id="btn-listen">&#9654; LISTEN 10s</button>
+      <p class="hint">Let the song settle for 10&ndash;15 seconds first. Phone on a surface, bottom edge toward the music.</p>
+      <p class="counter">logged: <b id="idle-count">0</b> songs</p>
+      <p class="status-msg" id="idle-msg"></p>
+      <button class="quiet-btn" id="btn-to-end">download log</button>
+    </section>
+
+    <!-- State 3: listening -->
+    <section class="screen" id="scr-listening">
+      <div class="listening-word">listening&hellip;</div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-label" id="progress-label">0 / 10s</div>
+      <button class="quiet-btn" id="btn-cancel">tap to cancel</button>
+    </section>
+
+    <!-- State 4: results -->
+    <section class="screen" id="scr-results">
+      <div class="results-title">what key was that?</div>
+      <div id="results-list" style="width:100%; display:flex; flex-direction:column; gap:12px;"></div>
+      <p class="status-msg" id="results-msg"></p>
+      <button class="quiet-btn" id="btn-none">none of these &mdash; pick &rarr;</button>
+    </section>
+
+    <!-- State 4b: manual ground-truth picker -->
+    <section class="screen screen-scroll" id="scr-picker">
+      <div class="results-title" style="font-size:22px">pick the real key</div>
+      <div class="picker-section-label">Major</div>
+      <div class="picker-grid" id="picker-major"></div>
+      <div class="picker-section-label">Minor</div>
+      <div class="picker-grid" id="picker-minor"></div>
+      <button class="quiet-btn" id="btn-picker-back">&larr; back to results</button>
+    </section>
+
+    <!-- State 5: end of session -->
+    <section class="screen" id="scr-end">
+      <div class="end-count"><span id="end-count">0</span> songs logged</div>
+      <button class="big-btn" id="btn-download">DOWNLOAD LOG</button>
+      <button class="quiet-btn" id="btn-back-idle">&larr; back to listening</button>
+      <p class="status-msg" id="end-msg"></p>
+    </section>
+
+    <p class="footer-note">All analysis and logging happen on this phone. Works offline after first visit.</p>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ---- Storage (kd_* namespace, per plan doc; corrupt storage = silent reset) ----
+    function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+    function lsSet(key, v) { try { localStorage.setItem(key, v); } catch (e) { /* ignore */ } }
+
+    function loadLog() {
+      try {
+        var raw = lsGet('kd_log');
+        var parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        console.warn('kd: corrupt log, resetting');
+        return [];
+      }
+    }
+
+    var log = loadLog();
+    var counter = parseInt(lsGet('kd_counter') || '0', 10) || log.length;
+
+    // ---- Music constants (match MJB conventions: A-indexed note array) ----
+    var NOTES   = ['A','Bb','B','C','C#','D','Eb','E','F','F#','G','Ab'];
+    var DISPLAY = ['A','B♭','B','C','C♯','D','E♭','E','F','F♯','G','A♭'];
+
+    // Krumhansl-Kessler key profiles, indexed from the key's tonic.
+    var MAJOR_PROFILE = [6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
+    var MINOR_PROFILE = [6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+
+    function keyLabel(root, mode) {
+      return mode === 'major' ? DISPLAY[root] + ' major' : DISPLAY[root] + 'm';
+    }
+
+    // ---- Krumhansl-Schmuckler ----
+    function pearson(a, b) {
+      var n = a.length, sa = 0, sb = 0;
+      for (var i = 0; i < n; i++) { sa += a[i]; sb += b[i]; }
+      var ma = sa / n, mb = sb / n;
+      var num = 0, da = 0, db = 0;
+      for (i = 0; i < n; i++) {
+        var xa = a[i] - ma, xb = b[i] - mb;
+        num += xa * xb; da += xa * xa; db += xb * xb;
+      }
+      var den = Math.sqrt(da * db);
+      return den === 0 ? 0 : num / den;
+    }
+
+    function scoreKeys(chroma) {
+      var results = [];
+      for (var root = 0; root < 12; root++) {
+        var rotated = [];
+        for (var i = 0; i < 12; i++) rotated.push(chroma[(root + i) % 12]);
+        results.push({ root: root, mode: 'major', r: pearson(rotated, MAJOR_PROFILE) });
+        results.push({ root: root, mode: 'minor', r: pearson(rotated, MINOR_PROFILE) });
+      }
+      results.sort(function (x, y) { return y.r - x.r; });
+      return results;
+    }
+
+    // ---- Audio capture ----
+    var audioCtx = null, analyser = null, mediaStream = null;
+    var FFT_SIZE = 16384;
+    var F_MIN = 60, F_MAX = 2500;
+    var LISTEN_MS = 10000, SAMPLE_MS = 100;
+
+    function ensureAudio() {
+      return navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      }).then(function (stream) {
+        mediaStream = stream;
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        var src = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = FFT_SIZE;
+        analyser.smoothingTimeConstant = 0;
+        src.connect(analyser);
+        lsSet('kd_mic_permission_granted', '1');
+      });
+    }
+
+    function releaseAudio() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(function (t) { t.stop(); });
+        mediaStream = null;
+      }
+      analyser = null;
+    }
+
+    // One FFT frame -> accumulate into chroma; returns mean band power (linear)
+    function accumulateFrame(chroma, freqData, sampleRate) {
+      var binHz = sampleRate / FFT_SIZE;
+      var total = 0, count = 0;
+      var lo = Math.max(1, Math.floor(F_MIN / binHz));
+      var hi = Math.min(freqData.length - 1, Math.ceil(F_MAX / binHz));
+      for (var b = lo; b <= hi; b++) {
+        var db = freqData[b];
+        if (!isFinite(db)) continue;
+        var power = Math.pow(10, db / 10);
+        var f = b * binHz;
+        // pitch class relative to A (440); NOTES array is A-indexed
+        var pc = Math.round(12 * (Math.log(f / 440) / Math.LN2));
+        pc = ((pc % 12) + 12) % 12;
+        chroma[pc] += power;
+        total += power;
+        count++;
+      }
+      return count ? total / count : 0;
+    }
+
+    // ---- Detection session ----
+    var listenTimer = null, listenStart = 0, cancelled = false;
+    var lastDetection = null; // {top3, chroma, level, ts}
+
+    function startListening() {
+      var chroma = new Array(12).fill(0);
+      var levels = [];
+      cancelled = false;
+      listenStart = Date.now();
+      show('listening');
+
+      var freqData = new Float32Array(analyser.frequencyBinCount);
+      var sampleRate = audioCtx.sampleRate;
+
+      listenTimer = setInterval(function () {
+        var elapsed = Date.now() - listenStart;
+        analyser.getFloatFrequencyData(freqData);
+        levels.push(accumulateFrame(chroma, freqData, sampleRate));
+
+        var pctDone = Math.min(100, (elapsed / LISTEN_MS) * 100);
+        document.getElementById('progress-fill').style.width = pctDone + '%';
+        document.getElementById('progress-label').textContent =
+          Math.min(10, Math.floor(elapsed / 1000)) + ' / 10s';
+
+        if (elapsed >= LISTEN_MS) {
+          clearInterval(listenTimer);
+          listenTimer = null;
+          if (!cancelled) finishListening(chroma, levels);
+        }
+      }, SAMPLE_MS);
+    }
+
+    function cancelListening() {
+      cancelled = true;
+      if (listenTimer) { clearInterval(listenTimer); listenTimer = null; }
+      show('idle');
+    }
+
+    function finishListening(chroma, levels) {
+      var meanLevel = levels.reduce(function (a, b) { return a + b; }, 0) / (levels.length || 1);
+
+      // No-audio handle: silence (linear power threshold, tuned loose)
+      if (meanLevel < 1e-10) {
+        show('idle');
+        msg('idle-msg', 'no audio detected — try again');
+        return;
+      }
+
+      // Normalize chroma (scale-invariant for Pearson, but keeps the log legible)
+      var max = Math.max.apply(null, chroma);
+      var norm = chroma.map(function (v) { return max > 0 ? +(v / max).toFixed(4) : 0; });
+
+      var scored = scoreKeys(norm);
+      var top3 = scored.slice(0, 3).map(function (s) {
+        return { key: keyLabel(s.root, s.mode), root: s.root, mode: s.mode, r: +s.r.toFixed(3) };
+      });
+
+      lastDetection = { ts: new Date().toISOString(), top3: top3, chroma: norm, level: meanLevel };
+      renderResults(top3);
+      show('results');
+
+      // Low-confidence handle
+      msg('results-msg', top3[0].r < 0.4 ? 'low confidence — trust your ears, or pick manually' : '');
+    }
+
+    // ---- Ground truth logging ----
+    function logTruth(truthKey, source) {
+      if (!lastDetection) { show('idle'); return; }
+      log.push({
+        ts: lastDetection.ts,
+        top3: lastDetection.top3,
+        truth: truthKey,
+        truthSource: source,
+        hit1: lastDetection.top3[0].key === truthKey,
+        hit3: lastDetection.top3.some(function (t) { return t.key === truthKey; }),
+        chroma: lastDetection.chroma,
+        level: lastDetection.level
+      });
+      counter = log.length;
+      lsSet('kd_log', JSON.stringify(log));
+      lsSet('kd_counter', String(counter));
+      lastDetection = null;
+      updateCounters();
+      show('idle');
+      msg('idle-msg', 'logged ✓');
+      setTimeout(function () { msg('idle-msg', ''); }, 1600);
+    }
+
+    function downloadLog() {
+      var hits1 = log.filter(function (e) { return e.hit1; }).length;
+      var hits3 = log.filter(function (e) { return e.hit3; }).length;
+      var payload = {
+        exported: new Date().toISOString(),
+        version: 'kd-v1',
+        count: log.length,
+        top1_accuracy: log.length ? +(hits1 / log.length).toFixed(3) : null,
+        top3_accuracy: log.length ? +(hits3 / log.length).toFixed(3) : null,
+        detections: log
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'kd-log-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+      msg('end-msg', 'log saved to your downloads');
+    }
+
+    // ---- UI plumbing ----
+    var screens = ['setup', 'idle', 'listening', 'results', 'picker', 'end'];
+
+    function show(name) {
+      screens.forEach(function (s) {
+        document.getElementById('scr-' + s).classList.toggle('active', s === name);
+      });
+      // Persist restorable states only (per plan: mid-listen is lost by design)
+      if (name === 'setup' || name === 'idle' || name === 'end') lsSet('kd_state', name);
+    }
+
+    function msg(id, text) { document.getElementById(id).textContent = text; }
+
+    function updateCounters() {
+      document.getElementById('idle-count').textContent = counter;
+      document.getElementById('end-count').textContent = counter;
+    }
+
+    function renderResults(top3) {
+      var list = document.getElementById('results-list');
+      list.innerHTML = '';
+      top3.forEach(function (t) {
+        var pct = Math.max(0, Math.round(t.r * 100));
+        var btn = document.createElement('button');
+        btn.className = 'result-btn';
+        btn.innerHTML =
+          '<span class="result-top"><span class="result-key ' + t.mode + '">' + t.key + '</span>' +
+          '<span class="result-pct">' + pct + '%</span></span>' +
+          '<span class="result-bar-track"><span class="result-bar" style="width:' + pct + '%; display:block"></span></span>';
+        btn.addEventListener('click', function () { logTruth(t.key, 'top3'); });
+        list.appendChild(btn);
+      });
+    }
+
+    function buildPicker() {
+      ['major', 'minor'].forEach(function (mode) {
+        var grid = document.getElementById('picker-' + mode);
+        for (var root = 0; root < 12; root++) {
+          (function (r) {
+            var btn = document.createElement('button');
+            btn.className = 'picker-key-btn ' + mode;
+            btn.textContent = keyLabel(r, mode).replace(' major', '');
+            if (mode === 'major') btn.textContent = DISPLAY[r];
+            btn.addEventListener('click', function () { logTruth(keyLabel(r, mode), 'manual'); });
+            grid.appendChild(btn);
+          })(root);
+        }
+      });
+    }
+
+    // ---- Wiring ----
+    document.getElementById('btn-enable').addEventListener('click', function () {
+      msg('setup-msg', '');
+      ensureAudio().then(function () {
+        releaseAudio(); // permission is what we needed; stream reopens per listen
+        show('idle');
+      }).catch(function () {
+        msg('setup-msg', "this won't work without the mic — re-enable it in your browser settings");
+      });
+    });
+
+    document.getElementById('btn-listen').addEventListener('click', function () {
+      msg('idle-msg', '');
+      ensureAudio().then(startListening).catch(function () {
+        show('setup');
+        msg('setup-msg', 'mic access lost — tap to re-enable');
+      });
+    });
+
+    document.getElementById('btn-cancel').addEventListener('click', function () {
+      cancelListening();
+      releaseAudio();
+    });
+
+    document.getElementById('btn-none').addEventListener('click', function () { show('picker'); });
+    document.getElementById('btn-picker-back').addEventListener('click', function () { show('results'); });
+    document.getElementById('btn-to-end').addEventListener('click', function () { show('end'); });
+    document.getElementById('btn-back-idle').addEventListener('click', function () { show('idle'); });
+    document.getElementById('btn-download').addEventListener('click', downloadLog);
+
+    // ---- Init: restore state ----
+    buildPicker();
+    updateCounters();
+    var saved = lsGet('kd_state');
+    if (lsGet('kd_mic_permission_granted') === '1' && (saved === 'idle' || saved === 'end')) {
+      show(saved);
+    } else if (lsGet('kd_mic_permission_granted') === '1') {
+      show('idle');
+    } else {
+      show('setup');
+    }
+
+    // ---- Offline: own service worker, scoped to this folder ----
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+  })();
+  </script>
+</body>
+</html>
