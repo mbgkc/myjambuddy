@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.4 — 2026-07-12
+- Added: A/B sections — tag which chords are in each part of the song via a 2-step picker (A-B button beside Capo); the chord grid switches to stacked A and B groups. SET-based, diatonic-only, tags reset on key change, chords in both sections show in both groups. See AB-SECTIONS-PLAN-v1.md.
+- Added: Help overlay entry for A-B sections.
+- Changed: APP_VERSION bumped to 2.4.
+- (Separate, unlinked from app: experiments/key-detector-v1/ live-key-detection prototype.)
+
 ## v2.3 — 2026-05-03
 - Changed: Tagline updated to "Confidence at the jam." (was "Play along. Have fun.") on opening screen and meta description. See BRAND.md for the rationale and rejected alternatives.
 - Added: BRAND.md at repo root — living doc for tagline, voice, positioning, and business-card decisions.

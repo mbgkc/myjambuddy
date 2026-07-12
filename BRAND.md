@@ -29,10 +29,50 @@ Locked 2026-04-29. Replaces the V1 placeholder ("Play along. Have fun.").
 
 ## Voice & Positioning
 
-- **Audience:** beginner-to-intermediate acoustic jammers. Guitar and ukulele primarily.
+- **Audience:**
+  - *Free tier:* beginner jammers in bluegrass / country / folk-type contexts where chord progressions are typically 4–5 chords. Guitar and ukulele primarily.
+  - *Paid tier (working description, expected to refine):* jammers in "highly listening" jam-based environments — ear-driven players who follow along by listening, regardless of skill level. Some intermediate-to-advanced folk-leaning players fit; some casual players don't if they're chart-dependent.
+- **Not the audience:** chart-readers — players who want a song spelled out measure-by-measure. iReal Pro serves them well in jazz / jazz-adjacent contexts; MJB is positioned somewhere else.
 - **Emotional outcome we're selling:** confidence — specifically, helping someone keep up at a jam circle without panic.
 - **Tone:** calm, generous, friendly. Not promotional. Not condescending. Not theory-flavored.
 - **Don't:** add feature lists, music-note decorations, or "scan me!" energy on any surface. The simplicity is the point. Anything added to "make up for" minimalism cheapens it.
+
+---
+
+## Product principle: Reference, not roadmap
+
+MJB is a reference, not a roadmap. The use moment looks like this: someone in a jam circle calls a song. The user opens MJB, taps a few chords for that song or section, and now has something to relax against and listen against. The job is lowering jam anxiety enough to engage with the music — not telling the player what to play.
+
+Source line (from 2026-05-09 swing-jam reflection):
+
+> Tap a few of these things when someone calls it out. Now you have it as a reference. So relax a little. And listen and play.
+
+This principle is the "say no" filter for new features. Anything that turns the app from reference into roadmap is wrong, even if technically useful.
+
+### Non-overlap with iReal Pro
+
+iReal Pro is a measure-by-measure chart tool oriented toward jazz / jazz-adjacent players. MJB explicitly does not aim at that audience and does not compete on that ground. No iReal Pro integration. Different use moment, different user, different product category.
+
+Origin: `JAM-NOTES-2026-05-09-SWING.md`.
+
+---
+
+## Positioning cut: During the jam, not woodshedding
+
+*Added 2026-07-12, from the competitive-scan debrief (see `fable-proposal/04-competitive-scan.md`).*
+
+**"Woodshedding"** is jammers' own term for solo practice — backing tracks, drilling songs, building proficiency *before* you go to a jam. MJB is not a woodshedding tool. MJB serves the person **during the jam**: the mid-song, three-second glance.
+
+This is the cleanest cut through the competitive landscape, because most "jam" apps serve the same humans on a different day:
+
+- **Woodshedding tools (not competitors, regardless of audience overlap):** backing-track and practice apps — Strum Machine, Grass, Guitar Jam Tracks, and everything song-drilling. They help before the jam.
+- **Chart tools (already excluded):** iReal Pro et al. — see the non-overlap section above.
+- **What's left — the during-the-jam glance — is unowned.** Field observation (Madelyn, many regional jams plus the Walnut Valley Festival at Winfield): no one visibly uses a chord app mid-jam. That's the moment MJB is built for.
+
+### How to use this cut
+
+- **Feature filter**, alongside "reference, not roadmap": if a proposed feature helps someone woodshed rather than helps them during the jam, it's off-mission — even if technically adjacent.
+- **Differentiation frame** for any store listing or marketing surface: MJB is not positioned against practice apps, it's positioned in the moment they all leave empty.
 
 ---
 

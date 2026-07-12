@@ -84,11 +84,16 @@
         <!-- Filled dynamically by JS -->
       </div>
 
-      <!-- Capo row (collapsed: button; expanded: pills) -->
+      <!-- Capo row (collapsed: button; expanded: pills). A-B sections button is a sibling. -->
       <div id="capo-row-collapsed" class="capo-row">
         <button id="capo-btn" class="capo-btn" aria-haspopup="true" aria-expanded="false">
           <span id="capo-btn-text">Capo</span>
           <span id="capo-btn-x" class="capo-btn-x hidden" aria-label="Clear capo">&#10005;</span>
+        </button>
+        <button id="sections-btn" class="sections-btn" aria-haspopup="dialog" aria-expanded="false">
+          <span id="sections-btn-text">A-B</span>
+          <span id="sections-btn-divider" class="sections-btn-divider hidden" aria-hidden="true"></span>
+          <span id="sections-btn-x" class="sections-btn-x hidden" aria-label="Clear sections">&#10005;</span>
         </button>
       </div>
       <div id="capo-row-expanded" class="capo-row-expanded hidden" role="group" aria-label="Capo options">
@@ -148,6 +153,23 @@
       </div>
     </div>
 
+    <!-- ===== A/B SECTIONS PICKER OVERLAY ===== -->
+    <div id="sections-overlay" class="sections-overlay hidden" role="dialog" aria-label="Tag section chords" aria-modal="true">
+      <div class="sections-backdrop"></div>
+      <div class="sections-card">
+        <div id="sections-step" class="sections-step">Step 1 of 2</div>
+        <div id="sections-title" class="sections-title">Add A chords</div>
+        <div id="sections-subtitle" class="sections-subtitle">Tap the chords in the A section. Tap again to remove.</div>
+        <div id="sections-picker-grid" class="sections-picker-grid" role="group" aria-label="Chords to tag">
+          <!-- Filled dynamically by JS -->
+        </div>
+        <div class="sections-actions">
+          <button id="sections-secondary" class="sections-action-btn">Cancel</button>
+          <button id="sections-primary" class="sections-action-btn primary">Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ===== HELP OVERLAY ===== -->
     <div id="help-overlay" class="help-overlay hidden" role="dialog" aria-label="Quick guide" aria-modal="true">
       <div class="help-backdrop"></div>
@@ -160,11 +182,12 @@
           <p><strong class="accent">Chord colors</strong> — gold = major, blue = minor, pink = diminished. The same colors are used in every key.</p>
           <p><strong class="accent">Progressions</strong> — swipe left to see common chord patterns in your key.</p>
           <p><strong class="accent">Capo</strong> — tap the Capo button below the chords to pick a position. The suggestions are picked to make fingering easier on guitar, with familiar open chords. The chord names will change to show the shapes your fingers play. The smaller text beneath each chord is the actual note sounding. The root chord says "actual" so you always know the real key.</p>
+          <p><strong class="accent">A-B sections</strong> — tap the A-B button below the chords to tag which chords are in each part of the song (verse and bridge, say). The grid switches to show just those chords, grouped and glanceable. Tap the &#10005; on the A-B button to bring the full grid back.</p>
           <p><strong class="accent">Keep screen on</strong> — tap so your screen doesn't turn off mid-song.</p>
           <p><strong class="accent">Light/Dark Mode</strong> — pick light, dark, or auto. Auto follows your phone settings.</p>
         </div>
         <button id="help-got-it" class="help-close-btn">Got it</button>
-        <div class="help-version">v<span id="help-version-number">2.3</span></div>
+        <div class="help-version">v<span id="help-version-number">2.4</span></div>
       </div>
     </div>
   </div>
