@@ -1,7 +1,7 @@
 {
   "name": "MyJamBuddy",
-  "short_name": "JamBuddy",
-  "description": "Play along. Have fun.",
+  "short_name": "MyJamBuddy",
+  "description": "Confidence at the jam.",
   "start_url": "/myjambuddy/",
   "display": "standalone",
   "orientation": "portrait",

@@ -451,10 +451,11 @@ button {
   color: var(--text-dim);
 }
 
-/* ---- Capo row ---- */
+/* ---- Capo row (also hosts the sibling A-B sections button) ---- */
 .capo-row {
   display: flex;
   align-items: center;
+  gap: 8px;
   padding: 8px 18px;
   border-top: 1px solid var(--text-dim);
   flex-shrink: 0;
@@ -495,6 +496,42 @@ button {
   opacity: 0.8;
   padding: 0 2px;
   cursor: pointer;
+}
+
+/* ---- A-B sections button (sibling to Capo, same visual grammar) ---- */
+.sections-btn {
+  background: var(--surface);
+  border: 1px solid var(--text-dim);
+  border-radius: var(--radius-ui);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  padding: 5px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sections-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.sections-btn-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--accent);
+  opacity: 0.5;
+}
+
+.sections-btn-x {
+  font-size: 12px;
+  opacity: 0.85;
+  padding: 0 2px;
 }
 
 .capo-row-expanded {
@@ -772,6 +809,202 @@ button {
   font-family: var(--font-sans);
   color: var(--accent-dim);
   margin-left: 6px;
+}
+
+/* ---- Stacked sections view (replaces chord grid when A-B is active) ----
+   Flex containers, no hardcoded heights: chord buttons must be able to grow
+   to host shape diagrams later (see AB-SECTIONS-PLAN-v1.md future-state hint). */
+.chord-grid.stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 14px 4px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.section-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section-group + .section-group {
+  border-top: 2px solid var(--accent-dim);
+  padding-top: 14px;
+}
+
+.section-heading {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  background: var(--accent-tint);
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+  padding: 3px 16px;
+  border-radius: 14px;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+
+.section-chords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.section-chord {
+  flex: 0 0 calc((100% - 16px) / 3);
+  background: var(--surface);
+  border: 1.5px solid var(--text-dim);
+  border-radius: var(--radius-chord);
+  padding: 12px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.section-chord .chord-note { font-size: 28px; }
+.section-chord .chord-suffix { font-size: 18px; }
+.section-chord .chord-nash { font-size: 13px; margin-top: 2px; }
+.section-chord .chord-actual { font-size: 11px; }
+
+/* ---- A/B sections picker overlay ---- */
+.sections-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.sections-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.sections-card {
+  position: relative;
+  background: var(--bg);
+  border: 1px solid var(--text-dim);
+  border-radius: 16px;
+  padding: 16px 14px 14px;
+  width: 100%;
+  max-width: 320px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sections-step {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+}
+
+.sections-title {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.1;
+}
+
+.sections-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.sections-subtitle .accent {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.sections-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.sec-pick-btn {
+  background: var(--surface);
+  border: 1.5px solid var(--text-dim);
+  border-radius: var(--radius-chord);
+  padding: 10px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.12s, background-color 0.12s;
+}
+
+.sec-pick-btn.root { grid-column: 1 / 3; }
+
+.sec-pick-btn.selected {
+  border-color: var(--accent);
+  background: rgba(212, 165, 74, 0.18);
+}
+
+.sec-pick-btn .chord-note { font-size: 28px; }
+.sec-pick-btn.root .chord-note { font-size: 36px; }
+.sec-pick-btn .chord-suffix { font-size: 18px; }
+.sec-pick-btn.root .chord-suffix { font-size: 22px; }
+.sec-pick-btn .chord-nash { font-size: 13px; }
+.sec-pick-btn.root .chord-nash { font-size: 14px; }
+
+/* "A" badge on step 2: marks chords already tagged for A */
+.a-badge {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  opacity: 0.85;
+  line-height: 1;
+}
+
+.sections-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.sections-action-btn {
+  background: none;
+  border: 1px solid var(--text-dim);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 18px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+
+.sections-action-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--close-btn-text);
 }
 
 /* ---- Help overlay ---- */

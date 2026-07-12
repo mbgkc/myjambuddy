@@ -10,7 +10,7 @@
   // ---- Version ----
   // Bump on every release. Drives help-overlay version display and
   // service worker cache name.
-  var APP_VERSION = '2.3';
+  var APP_VERSION = '2.4';
 
   // ---- Storage helpers (private browsing / artifact env safe) ----
   function lsGet(key) {
@@ -110,6 +110,14 @@
     capoRoot: null,        // null or friendly root key string ("G", "C"...)
     capoOptions: [],       // computed when key selected: [{fret, root}, ...]
     capoExpanded: false,   // is the capo pill picker visible?
+    // A/B sections: SETS of scale-degree indices (0-6), not sequences.
+    // Index-based so tags survive capo changes (capo only renames displays).
+    sectionsActive: false,
+    sectionA: {},          // index -> true
+    sectionB: {},          // index -> true
+    pickerStep: 0,         // 0 = closed, 1 = picking A, 2 = picking B
+    pickerA: {},           // in-progress picks (committed on Done)
+    pickerB: {},
   };
 
   // ---- DOM refs ----
@@ -149,6 +157,17 @@
   var capoBtnText      = $('capo-btn-text');
   var capoBtnX         = $('capo-btn-x');
 
+  var sectionsBtn        = $('sections-btn');
+  var sectionsBtnDivider = $('sections-btn-divider');
+  var sectionsBtnX       = $('sections-btn-x');
+  var sectionsOverlay    = $('sections-overlay');
+  var sectionsStepEl     = $('sections-step');
+  var sectionsTitleEl    = $('sections-title');
+  var sectionsSubtitleEl = $('sections-subtitle');
+  var sectionsPickerGrid = $('sections-picker-grid');
+  var sectionsSecondary  = $('sections-secondary');
+  var sectionsPrimary    = $('sections-primary');
+
   var navBackKeys   = $('nav-back-keys');
   var navToProg     = $('nav-to-prog');
   var navBackChords = $('nav-back-chords');
@@ -185,6 +204,7 @@
     state.showMore = false;
     state.capoOptions = [];
     resetCapo();
+    resetSections();
     moreKeysBtn.classList.remove('hidden');
     otherKeys.classList.add('hidden');
     moreKeysBtn.setAttribute('aria-expanded', 'false');
@@ -199,6 +219,8 @@
     state.highlightCount = 0;
     state.capoOptions = getCapoOptions(key);
     resetCapo();
+    resetSections();
+    renderSectionsBtn();
     renderCapoRow();
     renderChords();
     renderProgressions();
@@ -222,6 +244,11 @@
 
   // ---- Chord rendering ----
   function renderChords() {
+    if (state.sectionsActive) {
+      renderStackedSections();
+      return;
+    }
+    chordGrid.classList.remove('stacked');
     chordGrid.innerHTML = '';
     var hasCapo = state.capoFret !== null;
     var displayChords = hasCapo
@@ -435,6 +462,246 @@
     }
   });
 
+  // ---- A/B Sections ----
+  // SET capture (which chords are in A / in B), never sequence — see
+  // AB-SECTIONS-PLAN-v1.md. Tags are scale-degree indices, so they read
+  // through capo changes the same way the grid does. Chords tagged in both
+  // sections render in both groups: the duplication is the value.
+
+  function sectionHasAny(set) {
+    return Object.keys(set).length > 0;
+  }
+
+  function resetSections() {
+    state.sectionsActive = false;
+    state.sectionA = {};
+    state.sectionB = {};
+    closeSectionsPicker();
+  }
+
+  function displayedChords() {
+    return state.capoFret !== null
+      ? getChords(shapeKeyForCapo(state.selectedKey, state.capoFret))
+      : state.chords;
+  }
+
+  // Tap behavior on the A-B button (differs from Capo deliberately, per plan):
+  //   - inactive: opens the 2-step picker
+  //   - active, tap on ✕: clears sections, back to full grid
+  //   - active, tap elsewhere: re-opens picker pre-populated (edit)
+  sectionsBtn.addEventListener('click', function (e) {
+    if (state.sectionsActive && e.target === sectionsBtnX) {
+      clearSections();
+      return;
+    }
+    openSectionsPicker();
+  });
+
+  function openSectionsPicker() {
+    state.pickerA = Object.assign({}, state.sectionA);
+    state.pickerB = Object.assign({}, state.sectionB);
+    state.pickerStep = 1;
+    sectionsOverlay.classList.remove('hidden');
+    sectionsBtn.setAttribute('aria-expanded', 'true');
+    renderSectionsPicker();
+    sectionsPrimary.focus();
+  }
+
+  function closeSectionsPicker() {
+    state.pickerStep = 0;
+    state.pickerA = {};
+    state.pickerB = {};
+    sectionsOverlay.classList.add('hidden');
+    sectionsBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function renderSectionsPicker() {
+    var step = state.pickerStep;
+    var picks = step === 1 ? state.pickerA : state.pickerB;
+
+    sectionsStepEl.textContent = 'Step ' + step + ' of 2';
+    sectionsTitleEl.textContent = step === 1 ? 'Add A chords' : 'Add B chords';
+    if (step === 1) {
+      sectionsSubtitleEl.textContent = 'Tap the chords in the A section. Tap again to remove.';
+    } else {
+      sectionsSubtitleEl.innerHTML = 'Chords tagged for A show a small <span class="accent">A</span>. They stay in A. Add any B chords now.';
+    }
+    sectionsSecondary.innerHTML = step === 1 ? 'Cancel' : '&larr; Back';
+    sectionsPrimary.innerHTML = step === 1 ? 'Next &rarr;' : 'Done';
+
+    sectionsPickerGrid.innerHTML = '';
+    var chords = displayedChords();
+    chords.forEach(function (chord, i) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sec-pick-btn' + (i === 0 ? ' root' : '') + (picks[i] ? ' selected' : '');
+      btn.setAttribute('aria-pressed', picks[i] ? 'true' : 'false');
+      btn.setAttribute('aria-label',
+        chord.label + ', ' + chord.nash +
+        (picks[i] ? ', tagged' : '') +
+        (step === 2 && state.pickerA[i] ? ', in section A' : ''));
+
+      if (step === 2 && state.pickerA[i]) {
+        var badge = document.createElement('span');
+        badge.className = 'a-badge';
+        badge.textContent = 'A';
+        btn.appendChild(badge);
+      }
+
+      var nameSpan = document.createElement('span');
+      nameSpan.className = 'chord-name';
+
+      var noteSpan = document.createElement('span');
+      noteSpan.className = 'chord-note';
+      noteSpan.textContent = chord.name;
+      noteSpan.style.color = CHORD_COLORS[chord.quality];
+      nameSpan.appendChild(noteSpan);
+
+      if (chord.suffix) {
+        var suffSpan = document.createElement('span');
+        suffSpan.className = 'chord-suffix';
+        suffSpan.textContent = chord.suffix;
+        suffSpan.style.color = CHORD_COLORS[chord.quality];
+        nameSpan.appendChild(suffSpan);
+      }
+
+      btn.appendChild(nameSpan);
+
+      var nashSpan = document.createElement('span');
+      nashSpan.className = 'chord-nash';
+      nashSpan.textContent = chord.nash;
+      btn.appendChild(nashSpan);
+
+      btn.addEventListener('click', function () {
+        if (picks[i]) { delete picks[i]; } else { picks[i] = true; }
+        renderSectionsPicker();
+      });
+
+      sectionsPickerGrid.appendChild(btn);
+    });
+  }
+
+  sectionsPrimary.addEventListener('click', function () {
+    if (state.pickerStep === 1) {
+      state.pickerStep = 2;
+      renderSectionsPicker();
+    } else {
+      // Done: commit picks. Nothing tagged at all = same as clearing.
+      state.sectionA = Object.assign({}, state.pickerA);
+      state.sectionB = Object.assign({}, state.pickerB);
+      state.sectionsActive = sectionHasAny(state.sectionA) || sectionHasAny(state.sectionB);
+      closeSectionsPicker();
+      if (state.sectionsActive) clearHighlights();
+      renderSectionsBtn();
+      renderChords();
+    }
+  });
+
+  sectionsSecondary.addEventListener('click', function () {
+    if (state.pickerStep === 1) {
+      closeSectionsPicker();
+    } else {
+      state.pickerStep = 1;
+      renderSectionsPicker();
+    }
+  });
+
+  sectionsOverlay.querySelector('.sections-backdrop').addEventListener('click', closeSectionsPicker);
+
+  function clearSections() {
+    resetSections();
+    renderSectionsBtn();
+    renderChords();
+  }
+
+  function renderSectionsBtn() {
+    if (state.sectionsActive) {
+      sectionsBtn.classList.add('active');
+      sectionsBtnDivider.classList.remove('hidden');
+      sectionsBtnX.classList.remove('hidden');
+    } else {
+      sectionsBtn.classList.remove('active');
+      sectionsBtnDivider.classList.add('hidden');
+      sectionsBtnX.classList.add('hidden');
+    }
+  }
+
+  function renderStackedSections() {
+    chordGrid.classList.add('stacked');
+    chordGrid.innerHTML = '';
+    var hasCapo = state.capoFret !== null;
+    var chords = displayedChords();
+
+    [
+      { label: 'A', set: state.sectionA },
+      { label: 'B', set: state.sectionB },
+    ].forEach(function (group) {
+      if (!sectionHasAny(group.set)) return;
+
+      var groupEl = document.createElement('div');
+      groupEl.className = 'section-group';
+      groupEl.setAttribute('role', 'group');
+      groupEl.setAttribute('aria-label', group.label + ' section chords');
+
+      var heading = document.createElement('div');
+      heading.className = 'section-heading';
+      heading.textContent = group.label;
+      groupEl.appendChild(heading);
+
+      var chordsEl = document.createElement('div');
+      chordsEl.className = 'section-chords';
+
+      // Grid order (I, ii, iii...) within each group.
+      chords.forEach(function (chord, i) {
+        if (!group.set[i]) return;
+        var actual = state.chords[i];
+
+        var cell = document.createElement('div');
+        cell.className = 'section-chord';
+        cell.setAttribute('aria-label',
+          hasCapo
+            ? chord.label + ' shape (sounds ' + actual.label + '), ' + chord.nash
+            : chord.label + ', ' + chord.quality + ', ' + chord.nash);
+
+        var nameSpan = document.createElement('span');
+        nameSpan.className = 'chord-name';
+
+        var noteSpan = document.createElement('span');
+        noteSpan.className = 'chord-note';
+        noteSpan.textContent = chord.name;
+        noteSpan.style.color = CHORD_COLORS[chord.quality];
+        nameSpan.appendChild(noteSpan);
+
+        if (chord.suffix) {
+          var suffSpan = document.createElement('span');
+          suffSpan.className = 'chord-suffix';
+          suffSpan.textContent = chord.suffix;
+          suffSpan.style.color = CHORD_COLORS[chord.quality];
+          nameSpan.appendChild(suffSpan);
+        }
+
+        cell.appendChild(nameSpan);
+
+        if (hasCapo) {
+          var actualSmall = document.createElement('span');
+          actualSmall.className = 'chord-actual';
+          actualSmall.textContent = actual.label;
+          cell.appendChild(actualSmall);
+        }
+
+        var nashSpan = document.createElement('span');
+        nashSpan.className = 'chord-nash';
+        nashSpan.textContent = chord.nash;
+        cell.appendChild(nashSpan);
+
+        chordsEl.appendChild(cell);
+      });
+
+      groupEl.appendChild(chordsEl);
+      chordGrid.appendChild(groupEl);
+    });
+  }
+
   // ---- Info row ----
   function updateInfoRow() {
     var hasCapo = state.capoFret !== null;
@@ -566,6 +833,9 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !helpOverlay.classList.contains('hidden')) {
       hideHelp();
+    }
+    if (e.key === 'Escape' && !sectionsOverlay.classList.contains('hidden')) {
+      closeSectionsPicker();
     }
   });
 
